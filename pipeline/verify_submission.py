@@ -29,7 +29,8 @@ PROC_DIR = ROOT_DIR / "data" / "processed"
 
 PROPOSAL_DOCX = DOCS_DIR / "02_기획서_OlparkFlowAI_2026공공데이터경진대회.docx"
 PROPOSAL_PDF = DOCS_DIR / "02_기획서_OlparkFlowAI_2026공공데이터경진대회.pdf"
-APP_DOCX = DOCS_DIR / "01_참가신청서_및_개인정보동의서_OlparkFlowAI.docx"
+APP_DOCX = DOCS_DIR / "01_참가신청서_및_서약서.docx"
+PRIVACY_DOCX = DOCS_DIR / "02_개인정보수집이용동의서.docx"
 BUNDLE_JSON = PROC_DIR / "web_model_bundle.json"
 EDA_JSON = PROC_DIR / "eda_summary.json"
 
@@ -136,8 +137,17 @@ def main() -> int:
     for name, tok in expected_tokens.items():
         check(tok in prop_text, f"Metric match: {name}", f"expected '{tok}'")
 
-    # Guard against previously caught stale/hallucinated tokens
-    banned_tokens = ["384 kg", "43.4 tCO₂", "TBD", "TODO", "[배포 URL", "[직접 기입", "Lorem ipsum"]
+    # Guard against previously caught stale/hallucinated/overclaimed tokens
+    banned_tokens = [
+        "384 kg",
+        "43.4 tCO₂",
+        "과거 단순 요일 평균",
+        "TBD",
+        "TODO",
+        "[배포 URL",
+        "[직접 기입",
+        "Lorem ipsum",
+    ]
     for btok in banned_tokens:
         check(btok not in prop_text, f"No stale/leaked token in proposal: '{btok}'")
 

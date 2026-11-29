@@ -320,7 +320,7 @@ def build_application_form(out_path: Path) -> None:
         ],
         [
             "활용사례\n기획 개요",
-            f"범용 지도앱(요일 평균)이 반영하지 못하는 올림픽공원 대형 공연·동시대관(최대 26,398명) 조건부 혼잡과 내부 11개 주차구역(P1A~P11) 공간 편중(26.5%p)을 해결하는 3D 디지털 트윈 웹 플랫폼. 방문객 3D 도착·귀가 가이드(한/영), 공단 B2G 동시대관·ESG 탄소 시뮬레이터, 2025 실측 무누수 AI 백테스트(RF+HGB 앙상블, 주차 MAE -29.0%, 방문객 R² 0.767), 원천 품질 감사(DQ-01~04)를 월 유지비 ₩0 서버리스 아키텍처로 구현하여 2028년까지 무중단 운영 가능. (라이브 URL: {LIVE_URL})",
+            f"기존 공단 홈페이지(주말 예상 이용률 공지)·서울시 실시간 도시데이터(12시간 단기 예측)·지도앱(도로 정체·외부 주차)이 풀지 못하는 ① 내부 11개 주차구역(P1A~P11) 공간 편중(26.5%p) 3D 미시 분산·한/영 UX, ② 대형 공연(최대 26,398명) 사전(D-7+) 조건부 AI 예측, ③ 공단 담당자용 B2G 동시대관 시차·ESG 공회전 CO₂ 시뮬레이터를 통합한 웹 플랫폼. 범용 지도앱 경쟁 앱이 아니라 공단 홈페이지 고도화 임베드 모듈(B2C) 겸 B2G 운영 시뮬레이터로 설계했으며, 2025 실측 무누수 AI 백테스트(RF+HGB 앙상블, 주차 MAE -29.0%, 방문객 R² 0.767)와 원천 품질 환류(DQ-01~04)를 월 유지비 ₩0 서버리스로 구현해 2028년까지 무중단 운영 가능. (라이브 URL: {LIVE_URL})",
             "",
             "",
         ],
@@ -403,7 +403,7 @@ def build_application_form(out_path: Path) -> None:
     p_sign = doc.add_paragraph()
     p_sign.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_sign.paragraph_format.space_before = Pt(12)
-    rs1 = p_sign.add_run("2026년   11월    일\n\n")
+    rs1 = p_sign.add_run("2026년 11월 29일\n\n")
     rs1.font.size = Pt(10)
     rs2 = p_sign.add_run("신청인 :   [직접 기입: 성명]   (서명 또는 인)\n\n")
     rs2.bold = True
@@ -413,8 +413,14 @@ def build_application_form(out_path: Path) -> None:
     rs3.font.size = Pt(11.5)
     rs3.font.color.rgb = NAVY
 
-    # Page 2: [붙임1-1] 개인정보 수집 및 이용 동의서
-    doc.add_page_break()
+    doc.save(out_path)
+    print(f"[SAVED] {out_path}")
+
+
+def build_privacy_consent(out_path: Path) -> None:
+    doc = Document()
+    configure_doc(doc, margin_mm=16.0)
+
     p_t2 = doc.add_paragraph()
     r_t2 = p_t2.add_run("[붙임1-1]")
     r_t2.bold = True
@@ -450,7 +456,7 @@ def build_application_form(out_path: Path) -> None:
     p_ag = doc.add_paragraph()
     p_ag.paragraph_format.space_before = Pt(12)
     p_ag.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rag = p_ag.add_run("본인은 개인정보 수집·이용에 관한 상기 내용을 확인하였으며, 아래와 같이 동의합니다.\n\n2026년   11월    일")
+    rag = p_ag.add_run("본인은 개인정보 수집·이용에 관한 상기 내용을 확인하였으며, 아래와 같이 동의합니다.\n\n2026년 11월 29일")
     rag.font.size = Pt(9.8)
 
     add_styled_table(
@@ -510,7 +516,7 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
         ],
         [
             "3. 요약\n(배경·핵심기능·\n기술구현)",
-            "• 배경: 올림픽공원 연간 주차는 2025년 950,695대로 역대 최고치이며 11개 주차구역 혼잡·만차율이 71.8%, P11(85.0%) vs P1A(58.5%) 간 26.5%p의 극심한 공간 편중이 실측됨. 그러나 네이버지도·티맵 등 범용 지도앱은 과거 단순 요일 평균만 제공해 대형 공연(최대 26,398명)·동시대관과 내부 구역별 분산을 해결하지 못함.\n"
+            "• 배경·포지셔닝: 2025년 주차 950,695대(역대 최고), 11개 구역 혼잡·만차율 71.8%, P11(85.0%) vs P1A(58.5%) 간 26.5%p 편중 실측. 기존에도 공단 홈페이지(주말 예상 이용률), 서울시 실시간 도시데이터(12시간 예측), 네이버·티맵·모두의주차장(실시간 도로·외부주차)이 운영 중이나 ① 내부 11개 구역 3D 미시 분산·한/영 UX, ② 대형 공연(최대 26,398명) D-7+ 조건부 AI 검증, ③ 공단용 B2G 동시대관 시차·ESG 시뮬레이터는 부재함. 독립 앱 경쟁이 아닌 공단 홈피 고도화 임베드 모듈(B2C) 겸 B2G 시뮬레이터로 설계.\n"
             "• 해결책(4-Tab Dual-View 웹 3D 디지털 트윈): 로그인 없이 1초 만에 체험 가능한 단일 공개 URL 구축.\n"
             "  - [Tab 1 방문객 3D 도착 가이드] MapLibre GL JS 기반 3D 올림픽공원·11개 주차구역 혼잡 기둥 실시간 연동, 원클릭 시나리오 칩 4종, 안전 도착 마감 시각, 3개 지하철역 분산 비교, 글로벌 K-POP 팬 원클릭 한/영(EN) 전환.\n"
             "  - [Tab 2 공단 B2G 대관·ESG 시뮬레이터] 6개 공연장 동시 대관 조합 × 우천 × 시차 퇴장(0/30/60분) × 대중교통 전환 시 피크 부하 감축 및 공회전 CO₂ 절감량(소나무 환산) 즉시 시뮬레이션.\n"
@@ -522,15 +528,15 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
             "• [예측 정확도] 단순 시간·요일 평균(Baseline MAE 295.6대) 대비 오차 29.0% 감축(209.9대, 평일 표준일 MAE 35.9대).\n"
             "• [공간 분산·민원 해소] 병목 구역(P11·P5·P8) 집중 차량을 여유 구역(P1A·P1B·P2) 및 한성백제·몽촌토성역으로 분산 유도.\n"
             "• [환경·ESG 가치] 동시대관 시차·대중교통 분산 적용 시 공연 1회당 공회전 CO₂ 188~204kg 절감, 연간(113 공연일) 21.2~23.1 tCO₂ 저감(30년생 소나무 3,219~3,493그루 식재 효과).\n"
-            "• [지속성·기관 평가 환류] 유지비 ₩0 설계로 2028년까지 무중단 운영 보장 + 공단 2026 신규 주력 데이터(실시간 주차·2025 연계) 실증 및 5대 품질 고도화 협업 제언으로 행안부·문체부 평가 우수 성과에 직접 기여.",
+            "• [지속성·기관 도입] 유지비 ₩0 서버리스 구조로 2028년까지 무중단 운영 보장 + 공단 홈페이지 임베드 고도화 및 5대 품질 협업 제언 환류.",
         ],
     ]
-    add_styled_table(doc, ["구분", "핵심 내용"], summary_rows, col_widths_mm=[30, 151], font_pt=8.2)
+    add_styled_table(doc, ["구분", "핵심 내용"], summary_rows, col_widths_mm=[30, 151], font_pt=7.9)
 
     # Bottom QR + Live URL Box on Page 1
     p_sp = doc.add_paragraph()
-    p_sp.paragraph_format.space_before = Pt(4)
-    p_sp.paragraph_format.space_after = Pt(2)
+    p_sp.paragraph_format.space_before = Pt(2)
+    p_sp.paragraph_format.space_after = Pt(0)
 
     qr_tbl = doc.add_table(rows=1, cols=2)
     qr_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -540,30 +546,30 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
     c_right.width = Mm(33)
     set_cell_shading(c_left, "EFF6FF")
     set_cell_shading(c_right, "FFFFFF")
-    set_cell_margins(c_left, top=65, bottom=65, left=110, right=100)
-    set_cell_margins(c_right, top=40, bottom=40, left=40, right=40)
+    set_cell_margins(c_left, top=50, bottom=50, left=105, right=95)
+    set_cell_margins(c_right, top=30, bottom=30, left=35, right=35)
     c_left.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
     c_right.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
 
     pl = c_left.paragraphs[0]
-    pl.paragraph_format.space_after = Pt(1)
+    pl.paragraph_format.space_after = Pt(0)
     rl1 = pl.add_run("■ 실시간 라이브 서비스 즉시 확인 (로그인 불필요 · PC/모바일 지원)\n")
     rl1.bold = True
-    rl1.font.size = Pt(9.0)
+    rl1.font.size = Pt(8.8)
     rl1.font.color.rgb = BLUE
     rl2 = pl.add_run(
         f"• 서비스 URL: {LIVE_URL}\n"
         f"• 실시간 주차 Edge API: {LIVE_API_URL}\n"
         f"• 원천 소스코드 (MIT 공개): {GITHUB_URL}\n"
-        f"• 배포 검증: 2026-11-24 프로덕션 배포 완료 (LIVE API 2,332~2,370대 실측 · 콘솔 에러 0건)"
+        f"• 배포 검증: 2026-11-24 프로덕션 배포 완료 (LIVE API 실측 · 6일 연속 자동갱신 · 콘솔 에러 0건)"
     )
-    rl2.font.size = Pt(8.1)
+    rl2.font.size = Pt(7.9)
     rl2.font.color.rgb = NAVY
 
     pr = c_right.paragraphs[0]
     pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pr.paragraph_format.space_after = Pt(0)
-    pr.add_run().add_picture(str(qr_live), width=Inches(0.95))
+    pr.add_run().add_picture(str(qr_live), width=Inches(0.86))
 
     # =========================================================================
     # DETAILED PROPOSAL (PAGES 2 ~ 10: STRICTLY <= 10 PAGES)
@@ -696,10 +702,11 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
 
     add_callout(
         doc,
-        "★ 기존 범용 지도앱(네이버지도·티맵) 및 단순 공모작 대비 3대 구조적 차별점",
-        "1) 조건부 공연 AI 예측: 일반 지도앱은 '과거 단순 요일 평균'만 보여줄 뿐 대형 콘서트(최대 26,398명)·동시대관 특수일을 구분하지 못합니다. 본 서비스는 공단 독점 공연관람객수 변수를 학습한 앙상블 AI로 조건부 예측을 제공합니다.\n"
-        "2) 내부 11개 세부 구역(P1A~P11) 3D 미시 분산 + B2G ESG 시뮬레이터: 지도앱에 없는 공원 내부 구역별 편중 해소 및 공단 대관 담당자용 시차 편성·공회전 CO₂ 절감 시뮬레이터를 결합했습니다.\n"
-        "3) 데이터 적합성 검증 & 연계 최적화 인사이트(DQ-01~04): 58종 전수 실사를 통해 전문 설계용 고정밀 3D CAD(웹 경량화 병행 제언)와 기존 LOST112 중복 유실물 API는 의도적으로 분리하고, MapLibre 3D 파크 트윈(0.5초 로딩)으로 완성도와 신뢰성을 극대화했습니다.",
+        "★ 기존 3대 서비스(공단 홈피·서울시 도시데이터·지도앱) 한계 보완 및 공단 임베드 고도화 차별점",
+        "기존에도 ① 공단 홈페이지(주말 예상 이용률 공지), ② 서울시 실시간 도시데이터(12시간 단기 인구 예측), ③ 네이버·티맵·모두의주차장(실시간 도로 정체·외부 주차)이 부분적으로 운영 중입니다. 본 서비스는 범용 지도앱과 경쟁하는 독립 앱이 아니라 공단 공식 홈페이지 '주차장 예상 이용률' 메뉴를 대체·고도화할 무설치 임베드 모듈(B2C) 겸 B2G 시뮬레이터로서 3가지 미해결 빈틈을 채웁니다.\n"
+        "1) 내부 11개 세부구역(P1A~P11) 3D 미시 분산 + 한/영 글로벌 UX: 기존 공지·지도앱에 없는 내부 26.5%p 구역 편중과 3개 지하철역 귀가 동선을 외국인 포함 한/영 3D 화면으로 통합 제공합니다.\n"
+        "2) D-7+ 대형 공연(최대 26,398명) 조건부 AI 예측 & 투명 검증: 12시간 단기 예측을 넘어 공단 독점 공연관람객수 기반 앙상블 AI 백테스트(CV·OOT)를 전면 공개합니다.\n"
+        "3) 공단 담당자용 B2G 동시대관 시차·ESG 시뮬레이터 & DQ-01~04 환류: 기존 3대 서비스에 전무한 대관 시차·공회전 CO₂ 정량 도구와 58종 전수 실사 기반 품질 고도화 제언 5건을 함께 제공합니다.",
     )
 
     add_sub_heading(doc, "2-3. 실데이터 연계 과정에서 도출한 품질 고도화 협업 인사이트 (DQ-01 ~ DQ-04)")
@@ -793,7 +800,7 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
     doc.add_page_break()
     add_sub_heading(doc, "3-3. AI 예측 근거 설명력(XAI) 및 11개 구역 공간 편중 실증 차트")
     p_xai = doc.add_paragraph(
-        "Permutation Importance 분석 결과 시간대(hour_cos)와 계절성(month_cos)에 이어 '당일 최대 공연관람객수(daily_max_audience)', '공휴일(is_holiday)', '시간대별 관람객수(concert_audience)', '습도·강수'가 핵심 예측 변수로 입증되었습니다. 이는 단순 요일 평균을 쓰는 기존 지도앱 대비 공연 정보 융합이 MAE를 29.0% 감축시킨 수학적 근거입니다."
+        "Permutation Importance 분석 결과 시간대(hour_cos)와 계절성(month_cos)에 이어 '당일 최대 공연관람객수(daily_max_audience)', '공휴일(is_holiday)', '시간대별 관람객수(concert_audience)', '습도·강수'가 핵심 예측 변수로 입증되었습니다. 이는 단순 시간·요일 평균 모델(Baseline) 대비 공단 독점 공연관람객수 정보 융합이 주차 예측 MAE를 29.0% 감축시킨 수학적 근거입니다."
     )
     p_xai.paragraph_format.space_after = Pt(3)
 
@@ -932,9 +939,11 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
 
 def main() -> int:
     bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
-    app_out = DOCS_DIR / "01_참가신청서_및_개인정보동의서_OlparkFlowAI.docx"
+    app_out = DOCS_DIR / "01_참가신청서_및_서약서.docx"
+    privacy_out = DOCS_DIR / "02_개인정보수집이용동의서.docx"
     prop_out = DOCS_DIR / "02_기획서_OlparkFlowAI_2026공공데이터경진대회.docx"
     build_application_form(app_out)
+    build_privacy_consent(privacy_out)
     build_proposal_doc(prop_out, bundle)
     return 0
 

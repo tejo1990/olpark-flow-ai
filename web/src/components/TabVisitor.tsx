@@ -179,15 +179,15 @@ export const TabVisitor: React.FC<TabVisitorProps> = ({ lang, model, events }) =
           <span>
             {ko ? (
               <>
-                <strong className="text-white">범용 지도앱과의 차이:</strong> 과거 단순 요일 평균이 아닌, 공단 독점{' '}
-                <strong className="text-blue-300">공연관람객수(0~26,398명) 조건부 AI 예측</strong>과{' '}
-                <strong className="text-emerald-300">내부 11개 구역(P1A~P11) 분산 안내</strong>를 제공합니다.
+                <strong className="text-white">공단 홈피 고도화 · B2G 통합 모듈:</strong> 기존 공지·지도앱을 넘어 공단 독점{' '}
+                <strong className="text-blue-300">공연관람객수(0~26,398명) D-7+ 조건부 AI 예측</strong>과{' '}
+                <strong className="text-emerald-300">내부 11개 구역(P1A~P11) 3D 미시 분산</strong>을 제공합니다.
               </>
             ) : (
               <>
-                <strong className="text-white">Beyond Generic Map Apps:</strong> Event-conditioned AI using KSPO&amp;CO{' '}
-                <strong className="text-blue-300">concert attendance (0–26,398 pax)</strong> +{' '}
-                <strong className="text-emerald-300">11-zone (P1A–P11) micro-dispersion</strong>.
+                <strong className="text-white">KSPO&amp;CO Web Upgrade &amp; B2G Module:</strong> Beyond static notices &amp; road maps —{' '}
+                <strong className="text-blue-300">D-7+ concert-conditioned AI (0–26,398 pax)</strong> +{' '}
+                <strong className="text-emerald-300">11-zone (P1A–P11) 3D micro-dispersion</strong>.
               </>
             )}
           </span>
