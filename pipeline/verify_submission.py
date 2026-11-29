@@ -5,6 +5,7 @@ Mechanically audits the entire submission package without LLM self-verification:
   Gate 2: Document Integrity (page budget <=1+10, zero blank pages, >=9 images, 0 leaked placeholders)
   Gate 3: Live Production & Repo Reachability (Cloudflare Pages, Edge API JSON, GitHub HTTP 200)
   Gate 4: Git Secret Hygiene (.env ignored & untracked)
+  Gate 5: Zone B-2 Negative & Exclusivity Claim Auto-Extractor (flags unverified absence/exclusivity claims)
 
 Exit code 0 = ALL PASS; Exit code 1 = FAIL (prints exact mismatched keys).
 """
@@ -207,14 +208,50 @@ def main() -> int:
     check(not any("참가신청서" in f for f in tracked), "Personal application form NOT tracked in Git")
     check(not any("3d_raw" in f for f in tracked), "Heavy 3d_raw CAD zips NOT tracked in Git")
 
+    print("\n=== GATE 5: Zone B-2 Negative & Exclusivity Claim Auto-Extractor ===")
+    neg_pattern = re.compile(
+        r"(만\s*제공|부재|전무|없다|없음|못함|못한다|못합니다|해결하지\s*못|대안이\s*없|최초|유일|전혀\s*도움이)"
+    )
+    # Every negative/exclusivity claim remaining in submission docs MUST map to an explicit
+    # external search_web falsification or live API inspection record.
+    verified_claim_registry: list[tuple[str, str]] = [
+        ("parking_sum", "API-LIVE 2026-11-29: 15168686 JSON returns single park-wide parking_sum key"),
+        ("B2G 동시대관 시차·ESG 시뮬레이터는 부재", "search_web 2026-11-29: verified vs ksponco.or.kr, Seoul City Data, TMAP/Naver/Modu"),
+        ("기존 3대 서비스에 전무한 대관 시차", "search_web 2026-11-29: none of the 3 baselines offer B2G rental stagger/CO2 simulation"),
+    ]
+    extracted_claims: list[tuple[str, str, str | None]] = []
+    seen_sents: set[str] = set()
+    for block in prop_text.splitlines():
+        for sent in re.split(r"(?<=[.!?])\s+", block):
+            s = sent.strip()
+            if not s or s in seen_sents or not neg_pattern.search(s):
+                continue
+            seen_sents.add(s)
+            matched_ev = next((ev for key, ev in verified_claim_registry if key in s), None)
+            hit_tags = ",".join(sorted(set(neg_pattern.findall(s))))
+            extracted_claims.append((hit_tags, s, matched_ev))
+
+    unverified = [c for c in extracted_claims if c[2] is None]
+    for hit_tags, s, ev in extracted_claims:
+        tag = "VERIFIED" if ev else "UNVERIFIED"
+        print(f"  [{tag}] ({hit_tags}) {s[:95]}{'...' if len(s) > 95 else ''}")
+        if ev:
+            print(f"             ↳ Evidence: {ev}")
+    check(
+        len(unverified) == 0,
+        "All extracted negative/exclusivity claims backed by external falsification evidence",
+        f"extracted={len(extracted_claims)}, unverified={len(unverified)}",
+    )
+
     print("\n" + "=" * 68)
     if not failures:
         print(f"ALL ZONE-B STATIC GATES PASSED ({checks_passed}/{checks_passed}) — ZERO HALLUCINATION DRIFT")
         print("\n[Zone C: 인간 5분 최종 검수 체크리스트 (이것만 보세요)]")
-        print("  1. 01_참가신청서*.docx 노란색 [직접 기입] 칸 입력 및 서명 (약 1분)")
-        print("  2. 02_기획서*.pdf 1~9쪽 1회 스크롤 육안 확인 + 스마트폰 QR 스캔 (약 2분)")
-        print("  3. https://olpark-flow-ai.pages.dev 접속 후 3D 지도·Tab 1~4 1회 클릭 (약 1분)")
-        print("  4. data@ksponco.or.kr 이메일 발송 및 02-2180-3504 접수 확인 (약 1분)")
+        print("  1. 위 Gate 5에서 자동 추출된 부정·차별화 명제 + 반증 근거 30초 확인")
+        print("  2. 01_참가신청서*.docx 개인정보·서명 확인 (약 1분)")
+        print("  3. 02_기획서*.pdf 1~9쪽 1회 스크롤 육안 확인 + 스마트폰 QR 스캔 (약 2분)")
+        print("  4. https://olpark-flow-ai.pages.dev 접속 후 3D 지도·Tab 1~4 1회 클릭 (약 1분)")
+        print("  5. data@ksponco.or.kr 이메일 발송 및 02-2180-3504 접수 확인 (약 30초)")
         return 0
     else:
         print(f"ZONE-B STATIC GATE FAILED: {len(failures)} issue(s) found:")
