@@ -215,6 +215,8 @@ def add_styled_table(
     col_widths_mm: list[float] | None = None,
     highlight_row_idx: int | None = None,
     font_pt: float = 8.1,
+    cell_vpad: int = 45,
+    line_spacing: float = 1.12,
 ) -> None:
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -225,7 +227,7 @@ def add_styled_table(
     for c_idx, h_text in enumerate(headers):
         cell = hdr_row.cells[c_idx]
         set_cell_shading(cell, "1E293B")
-        set_cell_margins(cell, top=55, bottom=55, left=75, right=75)
+        set_cell_margins(cell, top=max(35, cell_vpad), bottom=max(35, cell_vpad), left=75, right=75)
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = cell.paragraphs[0]
         p.paragraph_format.space_after = Pt(0)
@@ -243,11 +245,11 @@ def add_styled_table(
         for c_idx, val in enumerate(row_vals):
             cell = row.cells[c_idx]
             set_cell_shading(cell, fill)
-            set_cell_margins(cell, top=45, bottom=45, left=75, right=75)
+            set_cell_margins(cell, top=cell_vpad, bottom=cell_vpad, left=75, right=75)
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             p = cell.paragraphs[0]
             p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.12
+            p.paragraph_format.line_spacing = line_spacing
             r = p.add_run(str(val))
             r.bold = is_hl or (c_idx == 0)
             r.font.name = "Malgun Gothic"
@@ -496,80 +498,72 @@ def build_proposal_doc(out_path: Path, bundle: dict) -> None:
 
     p_h1 = doc.add_paragraph()
     p_h1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_h1.paragraph_format.space_before = Pt(2)
-    p_h1.paragraph_format.space_after = Pt(6)
+    p_h1.paragraph_format.space_before = Pt(1)
+    p_h1.paragraph_format.space_after = Pt(4)
     rh1 = p_h1.add_run("Olpark Flow AI\n올림픽공원 공연·날씨·입출차 3D 혼잡 예측 및 게이트·ESG 분산 플랫폼")
     rh1.bold = True
-    rh1.font.size = Pt(14.5)
+    rh1.font.size = Pt(13.5)
     rh1.font.color.rgb = NAVY
 
     summary_rows = [
         ["1. 활용사례명", "Olpark Flow AI — 올림픽공원 공연·날씨·입출차 3D 혼잡 예측 및 게이트·ESG 분산 플랫폼"],
         [
             "2. 사용한\n공공데이터명\n(총 12종 융합)",
-            "• 한국체육산업개발(주) 개방 공공데이터 9종 (필수 1종 조건 대비 9종 심층 융합):\n"
-            "  ① 올림픽공원 실시간 주차현황(15168686, LIVE API)  ② 2025 차량입출차·공연·날씨 연계(15164822, 7,803건)\n"
-            "  ③ 주차장 혼잡도 정보(15164156, P1A~P11 11개 구역)  ④ 입출차 정보(15138735, 215,528건)\n"
-            "  ⑤ 월별주차현황(15131671, 2023~2025)  ⑥ 국문 공연정보(3037877, 2,502건)  ⑦ 대관정보(15015212, 717건)\n"
-            "  ⑧ 영문 공연정보(15149169, 286건)  ⑨ 잔디시설정보(15143220)   ※ 품질감사 후 2종(15127487·15038496) 의도적 배제 및 개선제언\n"
-            "• 타 기관·외부 공공데이터 3종: 송파구 시간별 실측 기상(19,008시간), 서울교통공사 5·8·9호선, 환경부 공회전 CO₂ 배출계수(21g/분)",
+            "• 한국체육산업개발(주) 9종: ① 실시간 주차현황(15168686, LIVE API) ② 2025 입출차·공연·날씨 연계(15164822, 7,803건) ③ 주차장 혼잡도(15164156, P1A~P11) ④ 입출차 정보(15138735, 215,528건) ⑤ 월별주차(15131671) ⑥ 국문 공연(3037877) ⑦ 대관(15015212) ⑧ 영문 공연(15149169) ⑨ 잔디시설(15143220) ※ 2종(15127487·15038496) 실사 후 배제·제언\n"
+            "• 타 기관·외부 3종: 송파구 시간별 실측 기상(19,008시간), 서울교통공사 5·8·9호선, 환경부 공회전 CO₂ 계수(21g/분)",
         ],
         [
             "3. 요약\n(배경·핵심기능·\n기술구현)",
-            "• 배경·포지셔닝: 2025년 주차 950,695대(역대 최고), 11개 구역 혼잡·만차율 71.8%, P11(85.0%) vs P1A(58.5%) 간 26.5%p 편중 실측. 기존에도 공단 홈페이지(주말 예상 이용률), 서울시 실시간 도시데이터(12시간 예측), 네이버·티맵·모두의주차장(실시간 도로·외부주차)이 운영 중이나 ① 내부 11개 구역 3D 미시 분산·한/영 UX, ② 대형 공연(최대 26,398명) D-7+ 조건부 AI 검증, ③ 공단용 B2G 동시대관 시차·ESG 시뮬레이터는 부재함. 독립 앱 경쟁이 아닌 공단 홈피 고도화 임베드 모듈(B2C) 겸 B2G 시뮬레이터로 설계.\n"
-            "• 해결책(4-Tab Dual-View 웹 3D 디지털 트윈): 로그인 없이 1초 만에 체험 가능한 단일 공개 URL 구축.\n"
-            "  - [Tab 1 방문객 3D 도착 가이드] MapLibre GL JS 기반 3D 올림픽공원·11개 주차구역 혼잡 기둥 실시간 연동, 원클릭 시나리오 칩 4종, 안전 도착 마감 시각, 3개 지하철역 분산 비교, 글로벌 K-POP 팬 원클릭 한/영(EN) 전환.\n"
-            "  - [Tab 2 공단 B2G 대관·ESG 시뮬레이터] 6개 공연장 동시 대관 조합 × 우천 × 시차 퇴장(0/30/60분) × 대중교통 전환 시 피크 부하 감축 및 공회전 CO₂ 절감량(소나무 환산) 즉시 시뮬레이션.\n"
-            "  - [Tab 3 2025 실측 AI 검증실] 중계 게이트웨이 XML 파서 최적화(DQ-01) 및 8~9월 스케일 변동 구간 격리(DQ-02) 후 무누수 5-Fold Day-Grouped CV로 검증한 RF+HGB 앙상블 모델(주차 MAE 209.9대, Baseline 대비 -29.0% 개선, R² 0.7288 / 방문객 R² 0.7667) 투명 공개.\n"
-            "  - [Tab 4 2028 무중단·품질 감사] 월 유지비 ₩0 서버리스 아키텍처(Cloudflare Pages + Edge Function + GitHub Actions 일일 스냅샷) 및 연계 최적화 인사이트 4건(DQ-01~04)·신규 개방 제언 5건 수록.",
+            "• 배경·포지셔닝: 2025년 주차 950,695대(역대 최고), 11개 구역 혼잡·만차율 71.8%, P11(85.0%) vs P1A(58.5%) 간 26.5%p 편중 실측. 공단 홈피(주말 예상 이용률)·서울시 실시간 도시데이터(12시간 예측)·지도앱(도로·외부주차)이 운영 중이나 ① 내부 11개 구역 3D 분산·한/영 UX, ② 대형 공연(최대 26,398명) D-7+ 조건부 AI 검증, ③ 공단용 B2G 동시대관 시차·ESG 시뮬레이터는 부재함. 독립 앱 경쟁이 아닌 공단 홈피 고도화 임베드 모듈(B2C) 겸 B2G 시뮬레이터로 설계.\n"
+            "• 4-Tab Dual-View 3D 디지털 트윈 (무설치·무로그인 단일 URL):\n"
+            "  - [Tab 1 방문객 3D 가이드] MapLibre 3D 공원·11개 구역 기둥 실시간 연동, 시나리오 칩 4종, 안전 도착 마감 시각, 3개 지하철역 분산, 한/영(EN) 전환.\n"
+            "  - [Tab 2 B2G 대관·ESG 시뮬레이터] 6개 공연장 동시대관 × 우천 × 시차(0/30/60분) × 대중교통 전환 시 피크 감축 및 공회전 CO₂ 절감 시뮬레이션.\n"
+            "  - [Tab 3 2025 실측 AI 검증실] XML 복원(DQ-01)·8~9월 이상치 격리(DQ-02) 후 무누수 5-Fold CV 검증 RF+HGB 앙상블(주차 MAE 209.9대, -29.0%, R² 0.7288 / 방문객 R² 0.7667) 공개.\n"
+            "  - [Tab 4 2028 무중단·품질 감사] 월 유지비 ₩0 서버리스(Cloudflare Pages + Edge Function + GitHub Actions 일일 스냅샷) 및 DQ-01~04 감사·개선 제언 5건.",
         ],
         [
             "4. 기대효과\n(정량 성과 및\n사회적 가치)",
             "• [예측 정확도] 단순 시간·요일 평균(Baseline MAE 295.6대) 대비 오차 29.0% 감축(209.9대, 평일 표준일 MAE 35.9대).\n"
-            "• [공간 분산·민원 해소] 병목 구역(P11·P5·P8) 집중 차량을 여유 구역(P1A·P1B·P2) 및 한성백제·몽촌토성역으로 분산 유도.\n"
-            "• [환경·ESG 가치] 동시대관 시차·대중교통 분산 적용 시 공연 1회당 공회전 CO₂ 188~204kg 절감, 연간(113 공연일) 21.2~23.1 tCO₂ 저감(30년생 소나무 3,219~3,493그루 식재 효과).\n"
-            "• [지속성·기관 도입] 유지비 ₩0 서버리스 구조로 2028년까지 무중단 운영 보장 + 공단 홈페이지 임베드 고도화 및 5대 품질 협업 제언 환류.",
+            "• [공간 분산] 병목 구역(P11·P5·P8) 차량을 여유 구역(P1A·P1B·P2) 및 한성백제·몽촌토성역으로 분산 유도.\n"
+            "• [환경·ESG] 시차·대중교통 분산 시 1회당 CO₂ 188~204kg 절감, 연간(113 공연일) 21.2~23.1 tCO₂ 저감(소나무 3,219~3,493그루).\n"
+            "• [지속성·도입] 유지비 ₩0 설계로 2028년까지 무중단 운영 보장 + 공단 홈피 임베드 고도화 및 5대 품질 제언 환류.",
         ],
     ]
-    add_styled_table(doc, ["구분", "핵심 내용"], summary_rows, col_widths_mm=[30, 151], font_pt=7.9)
+    add_styled_table(
+        doc,
+        ["구분", "핵심 내용"],
+        summary_rows,
+        col_widths_mm=[28, 153],
+        font_pt=7.8,
+        cell_vpad=30,
+        line_spacing=1.06,
+    )
 
-    # Bottom QR + Live URL Box on Page 1
+    # Compact Live URL Bar on Page 1 (QR codes are prominently placed in Section 1-3 on Page 2)
     p_sp = doc.add_paragraph()
-    p_sp.paragraph_format.space_before = Pt(2)
+    p_sp.paragraph_format.space_before = Pt(3)
     p_sp.paragraph_format.space_after = Pt(0)
 
-    qr_tbl = doc.add_table(rows=1, cols=2)
-    qr_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(qr_tbl, color="93C5FD", sz="6")
-    c_left, c_right = qr_tbl.cell(0, 0), qr_tbl.cell(0, 1)
-    c_left.width = Mm(148)
-    c_right.width = Mm(33)
-    set_cell_shading(c_left, "EFF6FF")
-    set_cell_shading(c_right, "FFFFFF")
-    set_cell_margins(c_left, top=50, bottom=50, left=105, right=95)
-    set_cell_margins(c_right, top=30, bottom=30, left=35, right=35)
-    c_left.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-    c_right.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-
-    pl = c_left.paragraphs[0]
+    url_tbl = doc.add_table(rows=1, cols=1)
+    url_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(url_tbl, color="93C5FD", sz="6")
+    c_bar = url_tbl.cell(0, 0)
+    c_bar.width = Mm(181)
+    set_cell_shading(c_bar, "EFF6FF")
+    set_cell_margins(c_bar, top=42, bottom=42, left=95, right=95)
+    pl = c_bar.paragraphs[0]
     pl.paragraph_format.space_after = Pt(0)
-    rl1 = pl.add_run("■ 실시간 라이브 서비스 즉시 확인 (로그인 불필요 · PC/모바일 지원)\n")
+    pl.paragraph_format.line_spacing = 1.08
+    rl1 = pl.add_run("■ 실시간 라이브 서비스 즉시 확인 (무설치·무로그인 | 모바일 QR 코드는 2쪽 1-3절 수록)\n")
     rl1.bold = True
-    rl1.font.size = Pt(8.8)
+    rl1.font.size = Pt(8.2)
     rl1.font.color.rgb = BLUE
     rl2 = pl.add_run(
-        f"• 서비스 URL: {LIVE_URL}\n"
-        f"• 실시간 주차 Edge API: {LIVE_API_URL}\n"
-        f"• 원천 소스코드 (MIT 공개): {GITHUB_URL}\n"
-        f"• 배포 검증: 2026-11-24 프로덕션 배포 완료 (LIVE API 실측 · 6일 연속 자동갱신 · 콘솔 에러 0건)"
+        f"• 라이브 웹: {LIVE_URL}   |   실시간 API: {LIVE_API_URL}\n"
+        f"• 오픈소스 (MIT): {GITHUB_URL}   |   검증: 프로덕션 배포 완료 · 6일 연속 자동갱신 · 에러 0건"
     )
-    rl2.font.size = Pt(7.9)
+    rl2.font.size = Pt(7.7)
     rl2.font.color.rgb = NAVY
-
-    pr = c_right.paragraphs[0]
-    pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pr.paragraph_format.space_after = Pt(0)
-    pr.add_run().add_picture(str(qr_live), width=Inches(0.86))
 
     # =========================================================================
     # DETAILED PROPOSAL (PAGES 2 ~ 10: STRICTLY <= 10 PAGES)
