@@ -215,7 +215,7 @@ export const TabSimulator: React.FC<TabSimulatorProps> = ({ lang, model }) => {
                         : 'border-slate-700 bg-slate-950 text-slate-400'
                     }`}
                   >
-                    {w === 'clear' ? (ko ? '맑음' : 'Clear') : (ko ? '우천(피크 가중)' : 'Rain Stress')}
+                    {w === 'clear' ? (ko ? '맑음' : 'Clear') : (ko ? '우천(야외 이탈·출차 지연)' : 'Rain (Outdoor Drop / Slow Exit)')}
                   </button>
                 ))}
               </div>
@@ -260,13 +260,13 @@ export const TabSimulator: React.FC<TabSimulatorProps> = ({ lang, model }) => {
             -{co2SavedKg.toLocaleString()} <span className="text-xs font-normal">kg CO₂</span>
           </div>
           <div className="mt-1 text-[11px] text-emerald-300/80">
-            {ko ? `환경부 공회전 계수 21g/분 적용` : 'MOE 21g CO₂/min idling factor'}
+            {ko ? `보수적 공회전 환산치 21g/분 (1.26kg/h)` : 'Conservative 21g CO₂/min idling model'}
           </div>
         </div>
 
         <div className="rounded-2xl border border-teal-500/30 bg-teal-950/25 p-4">
           <div className="flex items-center justify-between text-xs text-teal-300">
-            <span>{ko ? '연간 ESG 환산 (113 공연일)' : 'Annual ESG Impact (113 Days)'}</span>
+            <span>{ko ? '연간 최대 잠재치 (113 공연일 환산)' : 'Annual Upper Bound (113 Days)'}</span>
             <Leaf className="h-4 w-4" />
           </div>
           <div className="mt-1.5 text-2xl font-bold text-teal-200">

@@ -143,6 +143,9 @@ def main() -> int:
         "384 kg",
         "43.4 tCO₂",
         "과거 단순 요일 평균",
+        "환경부 승용차 공회전 배출계수",
+        "우천(피크 가중)",
+        "10분 내 이관",
         "TBD",
         "TODO",
         "[배포 URL",
@@ -172,6 +175,23 @@ def main() -> int:
         if not body:
             blank_pages.append(idx)
     check(len(blank_pages) == 0, "Zero blank pages in rendered PDF", f"blank={blank_pages}")
+
+    # Cross-env layout safety margin (>= 20% bottom whitespace on Page 1 for Word/Google Docs/HWP parity)
+    p1_page = reader.pages[0]
+    p1_h = float(p1_page.mediabox.height)
+    p1_ys: list[float] = []
+
+    def _p1_visitor(text: str, cm: Any, tm: Any, font_dict: Any, font_size: Any) -> None:
+        if text.strip() and tm[5] > 55.0:
+            p1_ys.append(float(tm[5]))
+
+    p1_page.extract_text(visitor_text=_p1_visitor)
+    p1_margin_pct = (min(p1_ys) / p1_h) * 100.0 if p1_ys and p1_h > 0 else 0.0
+    check(
+        p1_margin_pct >= 20.0,
+        "Page 1 cross-env bottom safety margin >= 20%",
+        f"actual={p1_margin_pct:.1f}%",
+    )
 
     with zipfile.ZipFile(PROPOSAL_DOCX) as zf:
         media = [n for n in zf.namelist() if n.startswith("word/media/")]
@@ -216,8 +236,8 @@ def main() -> int:
     # external search_web falsification or live API inspection record.
     verified_claim_registry: list[tuple[str, str]] = [
         ("parking_sum", "API-LIVE 2026-11-29: 15168686 JSON returns single park-wide parking_sum key"),
-        ("B2G 동시대관 시차·ESG 시뮬레이터는 부재", "search_web 2026-11-29: verified vs ksponco.or.kr, Seoul City Data, TMAP/Naver/Modu"),
-        ("기존 3대 서비스에 전무한 대관 시차", "search_web 2026-11-29: none of the 3 baselines offer B2G rental stagger/CO2 simulation"),
+        ("B2G 동시대관 시차·ESG 계산기는 미제공", "search_web 2026-11-29: verified vs ksponco.or.kr, Seoul City Data, TMAP/Naver/Modu"),
+        ("기존 3대 서비스에 미제공되는 대관 시차", "search_web 2026-11-29: none of the 3 baselines offer B2G rental stagger/CO2 simulation"),
     ]
     extracted_claims: list[tuple[str, str, str | None]] = []
     seen_sents: set[str] = set()

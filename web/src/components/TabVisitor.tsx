@@ -72,8 +72,8 @@ const PRESETS: ScenarioPreset[] = [
   {
     id: 'rainy_mega',
     badge: '🌧️',
-    ko: '우천 동시대관 피크',
-    en: 'Rainy Multi-Venue Peak',
+    ko: '우천 동시대관 시나리오',
+    en: 'Rainy Multi-Venue Show',
     subKo: '가을 주말 · 25,000명+ · 우천',
     subEn: 'Autumn Wknd · 25k+ · Rain',
     season: 'autumn',
@@ -179,14 +179,14 @@ export const TabVisitor: React.FC<TabVisitorProps> = ({ lang, model, events }) =
           <span>
             {ko ? (
               <>
-                <strong className="text-white">공단 홈피 고도화 · B2G 통합 모듈:</strong> 기존 공지·지도앱을 넘어 공단 독점{' '}
-                <strong className="text-blue-300">공연관람객수(0~26,398명) D-7+ 조건부 AI 예측</strong>과{' '}
+                <strong className="text-white">공단 홈피 보완·확장 · B2G 모듈:</strong> 기존 공지·지도앱을 넘어 공단 독점{' '}
+                <strong className="text-blue-300">공연관람객수(정제 최대 23,500명·원천 26,398명) 조건부 AI 예측</strong>과{' '}
                 <strong className="text-emerald-300">내부 11개 구역(P1A~P11) 3D 미시 분산</strong>을 제공합니다.
               </>
             ) : (
               <>
-                <strong className="text-white">KSPO&amp;CO Web Upgrade &amp; B2G Module:</strong> Beyond static notices &amp; road maps —{' '}
-                <strong className="text-blue-300">D-7+ concert-conditioned AI (0–26,398 pax)</strong> +{' '}
+                <strong className="text-white">KSPO&amp;CO Web Extension &amp; B2G Module:</strong> Event-conditioned AI{' '}
+                <strong className="text-blue-300">(0–23.5k clean / 26.4k raw pax)</strong> +{' '}
                 <strong className="text-emerald-300">11-zone (P1A–P11) 3D micro-dispersion</strong>.
               </>
             )}
