@@ -1,10 +1,10 @@
 {
-  "fetched_at": "2026-12-04T19:27:44.961978+09:00",
+  "fetched_at": "2026-12-05T11:42:37.221148+09:00",
   "endpoint": "https://www.ksponco.or.kr/online/main/parkingorsApi.do",
-  "parking_sum": 2319,
+  "parking_sum": 1235,
   "raw": [
     {
-      "parking_sum": 2319
+      "parking_sum": 1235
     }
   ]
 }
